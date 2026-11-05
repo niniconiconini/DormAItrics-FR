@@ -2,23 +2,21 @@ import face_recognition
 import cv2
 import os
 import time
+import pickle
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FACES_DIR = os.path.join(BASE_DIR, "faces")
 start_time = time.time()
 
 # Load enrolled image
-known_encodings = []
-known_resident_ids = []
-for file in os.listdir(FACES_DIR):
-    image_path = os.path.join(FACES_DIR, file)
-    image = face_recognition.load_image_file(image_path)
-    encodings = face_recognition.face_encodings(image)
-    if len(encodings) > 0:
-        known_encodings.append(encodings[0])
-        name = os.path.splitext(file)[0]
-        resident_id = int(name.split('_')[0]) 
-        known_resident_ids.append(resident_id)
+with open(
+    os.path.join(BASE_DIR, "encodings.pkl"),
+    "rb"
+) as f:
+    data = pickle.load(f)
+
+known_encodings = data["known_encodings"]
+known_resident_ids = data["known_resident_ids"]
 
 process_this_frame = True
 camera = cv2.VideoCapture(0)
