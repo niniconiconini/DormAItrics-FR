@@ -1,8 +1,20 @@
 import cv2
 import os
+import sys
+import time
 
-resident_name = input("Enter resident's name: ")
+resident_id = sys.argv[1]
 capture_count = 0
+capture_instructions = [
+    "Look Straight",
+    "Turn Left",
+    "Turn Right",
+    "Look Up",
+    "Look Down"
+]
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FACES_DIR = os.path.join(BASE_DIR, "faces")
 
 # Face detector
 face_cascade = cv2.CascadeClassifier(
@@ -10,6 +22,17 @@ face_cascade = cv2.CascadeClassifier(
 )
 
 camera = cv2.VideoCapture(0)
+
+cv2.namedWindow(
+    "Face Enrollment",
+    cv2.WINDOW_NORMAL
+)
+
+cv2.setWindowProperty(
+    "Face Enrollment",
+    cv2.WND_PROP_TOPMOST,
+    1
+)
 
 while True:
     success, frame = camera.read()
@@ -36,9 +59,10 @@ while True:
         )
     
     # save me
+    instruction = capture_instructions[capture_count]
     cv2.putText(
         frame,
-        f"Press spacebar to save face reference",
+        f"Photo {capture_count + 1}/5",
         (10, 30),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.8,
@@ -46,13 +70,38 @@ while True:
         2
     )
 
+    cv2.putText(
+        frame,
+        instruction,
+        (10, 70),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.8,
+        (0, 255, 0),
+        2
+    )
+
+    cv2.putText(
+        frame,
+        "Press SPACE to capture",
+        (10, 110),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.8,
+        (0, 255, 0),
+        2
+    )
+
     cv2.imshow("Face Enrollment", frame)
+    cv2.setWindowProperty(
+        "Face Enrollment",
+        cv2.WND_PROP_TOPMOST,
+        1
+    )
 
     key = cv2.waitKey(1)
 
     if key == ord(' '):
         capture_count += 1
-        filename = f"faces/{resident_name}_{capture_count}.jpg"
+        filename = os.path.join(FACES_DIR, f"{resident_id}_{capture_count}.jpg")
         cv2.imwrite(filename, frame)
         print(f"Saved: {filename}")
 
