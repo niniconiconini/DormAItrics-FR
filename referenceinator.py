@@ -21,7 +21,7 @@ face_cascade = cv2.CascadeClassifier(
     cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
 )
 
-camera = cv2.VideoCapture(0)
+camera = cv2.VideoCapture(0, cv2.CAP_DSHOW)
 
 cv2.namedWindow(
     "Face Enrollment",
@@ -36,10 +36,11 @@ cv2.setWindowProperty(
 
 while True:
     success, frame = camera.read()
-
+    
     if not success:
         break
-
+    
+    frame = cv2.flip(frame, 1)
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
     faces = face_cascade.detectMultiScale(
@@ -82,7 +83,7 @@ while True:
 
     cv2.putText(
         frame,
-        "Press SPACE to capture",
+        "Press SPACE to capture / ESC to exit",
         (10, 110),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.8,
@@ -91,13 +92,12 @@ while True:
     )
 
     cv2.imshow("Face Enrollment", frame)
-    cv2.setWindowProperty(
-        "Face Enrollment",
-        cv2.WND_PROP_TOPMOST,
-        1
-    )
 
-    key = cv2.waitKey(1)
+    key = cv2.waitKey(1) & 0xFF
+
+    if key == 27: # esc is pressed
+        print('CANCELLED')
+        break
 
     if key == ord(' '):
         capture_count += 1

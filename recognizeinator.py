@@ -3,6 +3,7 @@ import cv2
 import os
 import time
 import pickle
+import sys
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FACES_DIR = os.path.join(BASE_DIR, "faces")
@@ -19,12 +20,14 @@ known_encodings = data["known_encodings"]
 known_resident_ids = data["known_resident_ids"]
 
 process_this_frame = True
-camera = cv2.VideoCapture(0)
+camera = cv2.VideoCapture(0, cv2.CAP_DSHOW)
 
 cv2.namedWindow(
     "Face Recognition",
     cv2.WINDOW_NORMAL
 )
+
+is_fullscreen = False
 
 cv2.setWindowProperty(
     "Face Recognition",
@@ -36,6 +39,7 @@ while True:
     success, frame = camera.read()
     if not success:
         break
+    frame = cv2.flip(frame, 1)
 
     small_frame = cv2.resize(
         frame,
@@ -87,7 +91,8 @@ while True:
                 print(matched_resident_id)
                 camera.release()
                 cv2.destroyAllWindows()
-                exit()
+                cv2.waitKey(1)
+                sys.exit()
 
         top, right, bottom, left = face_location
         top *= 4
@@ -103,10 +108,10 @@ while True:
             2
         )
         
-        # label = f"{matched_resident_id} ({best_distance:.2f})"
+        label = str(matched_resident_id)
         cv2.putText(
             frame,
-            # label,
+            label,
             (left, top - 10),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.8,
@@ -115,21 +120,17 @@ while True:
         )
 
     cv2.imshow("Face Recognition", frame)
-    cv2.setWindowProperty(
-        "Face Recognition",
-        cv2.WND_PROP_TOPMOST,
-        1
-    )
-
     
     if time.time() - start_time > 10:
         print("0")
         camera.release()
         cv2.destroyAllWindows()
-        exit()
+        cv2.waitKey(1)
+        sys.exit()
 
     if cv2.waitKey(1) & 0xFF == ord('q'):
         print('0')
         camera.release()
         cv2.destroyAllWindows()
-        exit()
+        cv2.waitKey(1)
+        sys.exit()
