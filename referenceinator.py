@@ -36,10 +36,10 @@ cv2.setWindowProperty(
 
 while True:
     success, frame = camera.read()
-    
+
     if not success:
         break
-    
+
     frame = cv2.flip(frame, 1)
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
@@ -58,6 +58,16 @@ while True:
             (0, 255, 0),
             2
         )
+
+    cv2.putText(
+        frame,
+        "Press SPACE to capture / ESC to exit",
+        (10, 110),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.8,
+        (0, 255, 0),
+        2
+    )
     
     # save me
     instruction = capture_instructions[capture_count]
@@ -81,20 +91,14 @@ while True:
         2
     )
 
-    cv2.putText(
-        frame,
-        "Press SPACE to capture / ESC to exit",
-        (10, 110),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        0.8,
-        (0, 255, 0),
-        2
+    cv2.imshow("Face Enrollment", frame)
+    cv2.setWindowProperty(
+        "Face Enrollment",
+        cv2.WND_PROP_TOPMOST,
+        1
     )
 
-    cv2.imshow("Face Enrollment", frame)
-
     key = cv2.waitKey(1) & 0xFF
-
     if key == 27: # esc is pressed
         print('CANCELLED')
         break

@@ -4,6 +4,7 @@ import os
 import time
 import pickle
 import sys
+from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FACES_DIR = os.path.join(BASE_DIR, "faces")
@@ -88,12 +89,18 @@ while True:
             best_distance = face_distances[best_match_index]
             if matches[best_match_index]:
                 matched_resident_id = known_resident_ids[best_match_index]
-                print(matched_resident_id)
+                #save proof image
+                proof_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE_DIR, "proof")
+                os.makedirs(proof_dir, exist_ok=True)
+                timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+                proof_filename = f"proof_{matched_resident_id}_{timestamp}.jpg"
+                cv2.imwrite(os.path.join(proof_dir, proof_filename), frame)
+
+                print(f"{matched_resident_id}|images/proof/{proof_filename}")
                 camera.release()
                 cv2.destroyAllWindows()
                 cv2.waitKey(1)
                 sys.exit()
-
         top, right, bottom, left = face_location
         top *= 4
         right *= 4
@@ -128,7 +135,7 @@ while True:
         cv2.waitKey(1)
         sys.exit()
 
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    if cv2.waitKey(1) & 0xFF == 27:
         print('0')
         camera.release()
         cv2.destroyAllWindows()
